@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Repoveil — Offline Visual Codebase Map &amp; Reversible Secret-Safe AI Context Packer</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --bg-card: #151e2e;
+    --bg-input: #0d1320;
+    --border: #243044;
+    --border-bright: #334561;
+    --text: #e6edf7;
+    --text-muted: #8fa1bc;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.14);
+    --green: #34d399;
+    --green-dim: rgba(52, 211, 153, 0.14);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.15);
+    --rose: #fb7185;
+    --rose-dim: rgba(251, 113, 133, 0.15);
+    --purple: #a78bfa;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 14px 16px 28px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #0ea5e9, #10b981);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #06131c;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badge-offline {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+    background: var(--green-dim);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Main Mode Tabs */
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--bg-elev);
+    padding: 4px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+  }
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.15s ease;
+    font-family: var(--sans);
+  }
+  .mode-tab:hover { color: var(--text); }
+  .mode-tab.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+  }
+
+  /* Controls Bar */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ctrl-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .divider-v {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+    margin: 0 4px;
+  }
+  .btn {
+    border: 1px solid var(--border-bright);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+    font-family: var(--sans);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn.active-sample {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-green {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.5);
+    color: var(--green);
+  }
+  .btn-green:hover {
+    background: rgba(16, 185, 129, 0.28);
+    color: #fff;
+  }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+  .input-text {
+    background: var(--bg-input);
+    border: 1px solid var(--border-bright);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-family: var(--mono);
+    min-width: 180px;
+    flex: 1;
+  }
+  .input-text:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .toggle-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-card);
+  }
+  .toggle-wrap.shield-on {
+    border-color: rgba(52, 211, 153, 0.5);
+    background: var(--green-dim);
+    color: var(--green);
+  }
+  .toggle-wrap input { accent-color: #10b981; cursor: pointer; }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+  .kpi-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+  .kpi-value {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--mono);
+    letter-spacing: -0.02em;
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--green);
+    margin-top: 2px;
+  }
+  .kpi-sub.warn { color: var(--amber); }
+
+  /* Workspace Grid */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Graph Canvas */
+  .graph-wrap {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    background: radial-gradient(circle at 50% 45%, #131d2f 0%, #0b0f17 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .graph-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .graph-legend {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    display: flex;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: rgba(11, 15, 23, 0.82);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* File List */
+  .file-list {
+    max-height: 230px;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .file-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s;
+    font-size: 12.5px;
+  }
+  .file-row:hover { background: rgba(56, 189, 248, 0.08); }
+  .file-row.selected { background: rgba(56, 189, 248, 0.13); }
+  .file-row-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .file-path {
+    font-family: var(--mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .file-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pill {
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--bg-input);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .pill-secret {
+    background: var(--rose-dim);
+    color: var(--rose);
+    border-color: rgba(251, 113, 133, 0.35);
+  }
+
+  /* Sub-tabs */
+  .sub-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .sub-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  .sub-tab:hover { color: var(--text); }
+  .sub-tab.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  .panel-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .code-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 410px;
+    overflow-y: auto;
+    color: #d6e2f5;
+  }
+  .textarea-box {
+    width: 100%;
+    min-height: 165px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text);
+    resize: vertical;
+  }
+  .textarea-box:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* Highlight Spans */
+  .hl-veil {
+    background: var(--amber-dim);
+    color: var(--amber);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-weight: 700;
+  }
+  .hl-restored {
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-weight: 700;
+  }
+
+  /* Table */
+  .map-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+  .map-table th, .map-table td {
+    text-align: left;
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+  }
+  .map-table th {
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-weight: 600;
+    background: var(--bg-card);
+  }
+
+  /* Quick Text Playground */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .hidden { display: none !important; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: 0.2s ease;
+    z-index: 999;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 900px) {
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .workspace { grid-template-columns: 1fr; }
+    .quick-grid { grid-template-columns: 1fr; }
+    .divider-v { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">RV</div>
+      <div>
+        <div class="brand-title">
+          Repoveil
+          <span class="badge-offline">100% Offline &middot; 0 Network Calls &middot; 0 Deps</span>
+        </div>
+        <div class="brand-sub">Visual Codebase Map + Reversible Secret-Safe AI Context Packer</div>
+      </div>
+    </div>
+    <nav class="mode-tabs" aria-label="Workspace modes">
+      <button type="button" class="mode-tab active" id="tabModeRepo">Repo Map &amp; Packer</button>
+      <button type="button" class="mode-tab" id="tabModeQuick">Quick Text / Log Veil</button>
+    </nav>
+  </header>
+
+  <!-- MODE 1: REPO MAP & PACKER -->
+  <section id="viewRepo">
+    <div class="controls-bar">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Demo Repos:</span>
+        <button type="button" class="btn active-sample" data-sample="fintech">FinTech API (Py)</button>
+        <button type="button" class="btn" data-sample="saas">SaaS Auth (TS)</button>
+        <button type="button" class="btn" data-sample="gobilling">Go Billing</button>
+      </div>
+      <div class="divider-v"></div>
+      <div class="ctrl-group">
+        <button type="button" class="btn btn-primary" id="btnPickFolder">Open Local Folder</button>
+        <input type="file" id="folderInput" webkitdirectory multiple class="hidden" />
+      </div>
+      <div class="divider-v"></div>
+      <div class="ctrl-group" style="flex:1; min-width: 220px;">
+        <label class="toggle-wrap shield-on" id="shieldWrap">
+          <input type="checkbox" id="chkVeilShield" checked />
+          <span>Veil Shield ON</span>
+        </label>
+        <input type="text" id="inputCustomTerms" class="input-text" placeholder="Custom sensitive terms (comma-separated, e.g. AcmePay, ProjectTitan)" value="AcmePay, ProjectTitan" />
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">Selected Files</div>
+        <div class="kpi-value" id="kpiFiles">0 / 0</div>
+        <div class="kpi-sub" id="kpiRepoName">Sample Repo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Packed Context Tokens</div>
+        <div class="kpi-value" id="kpiTokens">0</div>
+        <div class="kpi-sub" id="kpiSaved">Saved 0% vs full repo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Unique Secrets Veiled</div>
+        <div class="kpi-value" id="kpiSecrets">0</div>
+        <div class="kpi-sub" id="kpiSecretStatus">Deterministic &amp; Reversible</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dependency Links</div>
+        <div class="kpi-value" id="kpiEdges">0</div>
+        <div class="kpi-sub">Click nodes to slice subgraph</div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <!-- LEFT: GRAPH & FILES -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Interactive Architecture &amp; Token Heatmap</div>
+          <div class="ctrl-group">
+            <button type="button" class="btn btn-sm btn-green" id="btnExpandDeps">+ Connected Deps</button>
+            <button type="button" class="btn btn-sm" id="btnSelectAll">All</button>
+            <button type="button" class="btn btn-sm" id="btnSelectNone">None</button>
+          </div>
+        </div>
+        <div class="graph-wrap">
+          <svg id="depGraph" viewBox="0 0 640 310" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="graph-legend">
+            <span><i class="legend-dot" style="background:#38bdf8;"></i>Selected</span>
+            <span><i class="legend-dot" style="background:#334155;"></i>Excluded</span>
+            <span><i class="legend-dot" style="background:#fb7185;"></i>Contains Secrets</span>
+          </div>
+        </div>
+        <div style="padding: 8px 10px 4px; border-bottom: 1px solid var(--border); display:flex; align-items:center; gap:8px;">
+          <input type="text" id="inputFileFilter" class="input-text" style="min-width:0; padding:5px 9px;" placeholder="Filter files by path (e.g. auth, config, .py)..." />
+          <span class="pill" id="graphCapBadge" style="display:none;">Top 24 shown</span>
+        </div>
+        <div class="file-list" id="fileList"></div>
+      </div>
+
+      <!-- RIGHT: OUTPUT / RESTORE / VEIL MAP / CODEMAP -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="sub-tabs">
+            <button type="button" class="sub-tab active" data-subtab="context">Safe AI Context</button>
+            <button type="button" class="sub-tab" data-subtab="restore">Restore AI Reply</button>
+            <button type="button" class="sub-tab" data-subtab="veilmap">Veil Map (<span id="badgeMapCount">0</span>)</button>
+            <button type="button" class="sub-tab" data-subtab="codemap">CODEMAP &amp; Mermaid</button>
+          </div>
+          <div class="ctrl-group" id="contextActions">
+            <button type="button" class="btn btn-sm" id="btnTogglePreviewMode">Preview: Veiled</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnCopyContext">Copy Safe Context</button>
+          </div>
+        </div>
+
+        <!-- Subtab 1: Context -->
+        <div class="panel-body" id="subtabContext">
+          <div class="code-box" id="contextOutput"></div>
+        </div>
+
+        <!-- Subtab 2: Restore -->
+        <div class="panel-body hidden" id="subtabRestore">
+          <div class="ctrl-group" style="justify-content: space-between;">
+            <span class="ctrl-label">Paste AI reply containing placeholders (e.g. __API_KEY_1__, __DB_URI_1__):</span>
+            <div class="ctrl-group">
+              <button type="button" class="btn btn-sm" id="btnInsertSampleReply">Insert Sample AI Reply</button>
+              <button type="button" class="btn btn-sm btn-green" id="btnRunRestore">Restore Original</button>
+            </div>
+          </div>
+          <textarea class="textarea-box" id="restoreInput" placeholder="Paste code or response from Claude / ChatGPT / Gemini here..."></textarea>
+          <div class="ctrl-group" style="justify-content: space-between;">
+            <span class="ctrl-label" id="restoreStats">Restored Output:</span>
+            <button type="button" class="btn btn-sm btn-primary" id="btnCopyRestored">Copy Restored</button>
+          </div>
+          <div class="code-box" id="restoreOutput" style="min-height: 120px;">Click "Insert Sample AI Reply" or paste an AI response above to verify 100% lossless restoration.</div>
+        </div>
+
+        <!-- Subtab 3: Veil Map -->
+        <div class="panel-body hidden" id="subtabVeilmap">
+          <div class="ctrl-group" style="justify-content: space-between;">
+            <span class="ctrl-label">Deterministic local mapping table (never leaves your browser):</span>
+            <div class="ctrl-group">
+              <button type="button" class="btn btn-sm" id="btnToggleReveal">Reveal Values</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnDownloadMap">Download veilmap.json</button>
+            </div>
+          </div>
+          <div style="max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;">
+            <table class="map-table">
+              <thead>
+                <tr>
+                  <th>Placeholder</th>
+                  <th>Category</th>
+                  <th>Original Value</th>
+                  <th>Hits</th>
+                </tr>
+              </thead>
+              <tbody id="veilMapBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Subtab 4: CODEMAP & Mermaid -->
+        <div class="panel-body hidden" id="subtabCodemap">
+          <div class="ctrl-group" style="justify-content: space-between;">
+            <span class="ctrl-label">Ready-to-paste CODEMAP.md &amp; Mermaid dependency diagram:</span>
+            <button type="button" class="btn btn-sm btn-primary" id="btnCopyCodemap">Copy CODEMAP.md</button>
+          </div>
+          <div class="code-box" id="codemapOutput"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODE 2: QUICK TEXT / LOG VEIL -->
+  <section id="viewQuick" class="hidden">
+    <div class="controls-bar">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Quick Text / .env / Log Playground:</span>
+        <button type="button" class="btn btn-primary" id="btnLoadSampleLog">Load Sample .env &amp; Error Log</button>
+        <button type="button" class="btn btn-green" id="btnSimQuickAI">Simulate AI Debug Reply</button>
+        <button type="button" class="btn" id="btnClearQuick">Clear</button>
+      </div>
+      <div class="ctrl-group" style="flex:1; min-width: 200px;">
+        <input type="text" id="quickCustomTerms" class="input-text" placeholder="Extra custom words to redact (comma-separated)" value="AcmePay, TaipeiVault" />
+      </div>
+    </div>
+    <div class="quick-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">1. Paste Raw Text / Log / .env (Local Only)</div>
+          <span class="pill pill-secret" id="quickDetectBadge">0 secrets</span>
+        </div>
+        <div class="panel-body">
+          <textarea class="textarea-box" id="quickRawInput" style="min-height: 200px;" placeholder="Paste sensitive logs, .env, SQL, or emails here..."></textarea>
+          <div class="ctrl-group" style="justify-content: space-between;">
+            <span class="ctrl-label">Safe Redacted Prompt (ready to paste into AI):</span>
+            <button type="button" class="btn btn-sm btn-primary" id="btnCopyQuickVeiled">Copy Safe Text</button>
+          </div>
+          <div class="code-box" id="quickVeiledOutput" style="min-height: 150px;"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">2. Paste AI Reply &rarr; Instant Lossless Restore</div>
+          <span class="pill" id="quickRestoreBadge">0 restored</span>
+        </div>
+        <div class="panel-body">
+          <textarea class="textarea-box" id="quickReplyInput" style="min-height: 200px;" placeholder="Paste AI response containing __API_KEY_1__ etc. here..."></textarea>
+          <div class="ctrl-group" style="justify-content: space-between;">
+            <span class="ctrl-label">Restored Original Output:</span>
+            <button type="button" class="btn btn-sm btn-green" id="btnCopyQuickRestored">Copy Restored</button>
+          </div>
+          <div class="code-box" id="quickRestoredOutput" style="min-height: 150px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // Built-in realistic demo repositories (synthetic credentials clearly formatted for redaction testing)
+  const SAMPLE_REPOS = {
+    fintech: {
+      name: "FinTech API (Python)",
+      defaultSelected: ["app/main.py", "app/auth.py", "app/config.py", "app/db.py"],
+      files: [
+        {
+          path: "app/main.py",
+          content: `from fastapi import FastAPI, Depends
+from app.auth import verify_token
+from app.db import fetch_ledger
+from app.payments import settle_batch
+
+app = FastAPI(title="AcmePay Settlement API")
+
+@app.get("/v1/ledger/{account_id}")
+def get_ledger(account_id: str, user=Depends(verify_token)):
+    return fetch_ledger(account_id, requester=user["email"])
+
+@app.post("/v1/settle")
+def run_settlement(batch_id: str, user=Depends(verify_token)):
+    return settle_batch(batch_id, initiated_by=user["sub"])
+`
+        },
+        {
+          path: "app/config.py",
+          content: `# ProjectTitan production configuration
+ENV = "production"
+DATABASE_URL = "postgresql://acmedb_admin:Str0ngPass99!@10.24.8.15:5432/acmepay_prod"
+OPENAI_API_KEY = "sk-proj-9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f"
+AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE"
+ALERT_EMAIL = "secops@acmepay-internal.io"
+INTERNAL_GATEWAY_IP = "192.168.42.10"
+SIGNING_SECRET = "z9x8c7v6b5n4m3k2j1h0g9f8d7s6a5p4"
+WEBHOOK_PRIVATE_KEY = """-----BEGIN RSA PRIVATE KEY-----
+MIIEowIBAAKCAQEA7V5k9x2m8p1q4r6s8t0u2v4w6x8y0z2a4b6c8d0e2f4g6h8
+-----END RSA PRIVATE KEY-----"""
+`
+        },
+        {
+          path: "app/auth.py",
+          content: `from app.config import ALERT_EMAIL, INTERNAL_GATEWAY_IP
+
+ADMIN_JWT_SAMPLE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbl8wMSIsInJvbGUiOiJzdXBlciJ9.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+
+def verify_token(token: str):
+    if not token:
+        raise PermissionError(f"Missing token; notify {ALERT_EMAIL}")
+    return {"sub": "svc_01", "email": ALERT_EMAIL, "gw": INTERNAL_GATEWAY_IP}
+`
+        },
+        {
+          path: "app/db.py",
+          content: `from app.config import DATABASE_URL
+
+def fetch_ledger(account_id: str, requester: str):
+    # Connects via DATABASE_URL
+    return {
+        "dsn": DATABASE_URL,
+        "account_id": account_id,
+        "requester": requester,
+        "status": "ok"
+    }
+`
+        },
+        {
+          path: "app/payments.py",
+          content: `from app.db import fetch_ledger
+from app.config import OPENAI_API_KEY
+
+def settle_batch(batch_id: str, initiated_by: str):
+    ledger = fetch_ledger(batch_id, initiated_by)
+    return {"batch": batch_id, "key_len": len(OPENAI_API_KEY), "ledger": ledger}
+`
+        },
+        {
+          path: "scripts/nightly_audit.py",
+          content: `from app.db import fetch_ledger
+from app.config import ALERT_EMAIL
+
+def run_audit():
+    summary = fetch_ledger("ALL", ALERT_EMAIL)
+    print("ProjectTitan nightly audit complete:", summary["status"])
+`
+        },
+        {
+          path: "tests/test_payments.py",
+          content: `from app.payments import settle_batch
+
+def test_settle_batch_returns_ok():
+    res = settle_batch("batch_001", "qa@acmepay-internal.io")
+    assert res["batch"] == "batch_001"
+`
+        }
+      ]
+    },
+    saas: {
+      name: "SaaS Auth (TypeScript)",
+      defaultSelected: ["src/index.ts", "src/auth/jwt.ts", "src/env.ts"],
+      files: [
+        {
+          path: "src/index.ts",
+          content: `import { signSession } from "@/auth/jwt";
+import { ENV } from "@/env";
+import { sendWelcome } from "@/mail/mailer";
+
+export async function loginHandler(email: string) {
+  const token = signSession(email);
+  await sendWelcome(email, ENV.SUPPORT_EMAIL);
+  return { token, region: ENV.CLUSTER_IP };
+}
+`
+        },
+        {
+          path: "src/env.ts",
+          content: `export const ENV = {
+  MONGO_URI: "mongodb+srv://saas_root:XyZ8821!@10.10.4.22/acme_auth",
+  GITHUB_TOKEN: "ghp_1234567890abcdef1234567890abcdef1234",
+  SUPPORT_EMAIL: "support@acmepay-internal.io",
+  CLUSTER_IP: "172.16.5.40"
+};
+`
+        },
+        {
+          path: "src/auth/jwt.ts",
+          content: `import { ENV } from "@/env";
+
+export function signSession(userEmail: string): string {
+  return "session:" + userEmail + ":" + ENV.CLUSTER_IP;
+}
+`
+        },
+        {
+          path: "src/mail/mailer.ts",
+          content: `import { ENV } from "@/env";
+
+export async function sendWelcome(to: string, from = ENV.SUPPORT_EMAIL) {
+  return { to, from, sent: true };
+}
+`
+        },
+        {
+          path: "src/ui/BillingCard.tsx",
+          content: `import { ENV } from "@/env";
+
+export function BillingCard() {
+  return "Contact " + ENV.SUPPORT_EMAIL + " for AcmePay Enterprise";
+}
+`
+        }
+      ]
+    },
+    gobilling: {
+      name: "Go Billing Service",
+      defaultSelected: ["cmd/server/main.go", "internal/config/config.go", "internal/invoice/service.go"],
+      files: [
+        {
+          path: "cmd/server/main.go",
+          content: `package main
+
+import (
+  "internal/config"
+  "internal/invoice"
+)
+
+func main() {
+  cfg := config.Load()
+  invoice.ProcessDaily(cfg)
+}
+`
+        },
+        {
+          path: "internal/config/config.go",
+          content: `package config
+
+type Config struct {
+  DSN string
+  RedisIP string
+  StripeKey string
+  OwnerEmail string
+}
+
+func Load() Config {
+  return Config{
+    DSN: "postgres://billing:S3cretGo!@10.88.1.9:5432/billing",
+    RedisIP: "10.88.1.12",
+    StripeKey: "sk-live-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6",
+    OwnerEmail: "billing-ops@acmepay-internal.io",
+  }
+}
+`
+        },
+        {
+          path: "internal/invoice/service.go",
+          content: `package invoice
+
+import "internal/config"
+
+func ProcessDaily(cfg config.Config) string {
+  return "AcmePay processed via " + cfg.RedisIP
+}
+`
+        },
+        {
+          path: "internal/notify/slack.go",
+          content: `package notify
+
+import "internal/config"
+
+func Alert(cfg config.Config, msg string) string {
+  return cfg.OwnerEmail + ": " + msg
+}
+`
+        }
+      ]
+    }
+  };
+
+  // State
+  const state = {
+    mode: "repo",
+    repoName: "",
+    files: [], // { path, content, tokens, secretCount }
+    edges: [], // { from, to }
+    selected: new Set(),
+    shieldOn: true,
+    customTerms: ["AcmePay", "ProjectTitan"],
+    subtab: "context",
+    previewVeiled: true,
+    revealSecrets: false,
+    fileFilter: "",
+    veilMap: [], // { placeholder, category, original, hits }
+    quickVeilMap: []
+  };
+
+  // Secret detection rules (ordered from most specific to general)
+  const SECRET_RULES = [
+    { category: "PRIVATE_KEY", regex: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]+?-----END [A-Z0-9 ]*PRIVATE KEY-----/g },
+    { category: "DB_URI", regex: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp):\/\/[^\s"'`<>]+/gi },
+    { category: "JWT", regex: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g },
+    { category: "API_KEY", regex: /\b(?:sk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35})\b/g },
+    { category: "BEARER", regex: /\bBearer\s+[A-Za-z0-9._-]{16,}\b/g },
+    { category: "EMAIL", regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g },
+    { category: "INTERNAL_IP", regex: /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b/g }
+  ];
+
+  const ENV_SECRET_RE = /(\b[A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|AUTH_KEY|PRIVATE_KEY|CREDENTIAL)[A-Z0-9_]*\s*[:=]\s*["']?)([^\s"'`,;\n]{8,})(["']?)/gi;
+  const HIGH_ENTROPY_CANDIDATE_RE = /\b[A-Za-z0-9_\/+=-]{24,}\b/g;
+
+  function shannonEntropy(str) {
+    const freq = {};
+    for (let i = 0; i < str.length; i++) freq[str[i]] = (freq[str[i]] || 0) + 1;
+    let ent = 0;
+    const len = str.length;
+    for (const k in freq) {
+      const p = freq[k] / len;
+      ent -= p * Math.log2(p);
+    }
+    return ent;
+  }
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function estimateTokens(text) {
+    return Math.max(1, Math.ceil((text || "").length / 4));
+  }
+
+  // Deterministic Reversible Redaction Engine
+  function buildRedactor(customTerms) {
+    const originalToPlaceholder = new Map();
+    const placeholderToEntry = new Map();
+    const counters = {};
+
+    function getPlaceholder(original, category) {
+      if (originalToPlaceholder.has(original)) {
+        const ph = originalToPlaceholder.get(original);
+        placeholderToEntry.get(ph).hits += 1;
+        return ph;
+      }
+      counters[category] = (counters[category] || 0) + 1;
+      const ph = `__${category}_${counters[category]}__`;
+      originalToPlaceholder.set(original, ph);
+      placeholderToEntry.set(ph, { placeholder: ph, category, original, hits: 1 });
+      return ph;
+    }
+
+    const customList = (customTerms || [])
+      .map(s => s.trim())
+      .filter(s => s.length >= 2)
+      .sort((a, b) => b.length - a.length);
+
+    function redact(text) {
+      let out = text;
+      for (const rule of SECRET_RULES) {
+        out = out.replace(rule.regex, (match) => getPlaceholder(match, rule.category));
+      }
+      // Sensitive key=value assignments (preserve key name & quotes)
+      out = out.replace(ENV_SECRET_RE, (full, prefix, val, suffix) => {
+        if (/^__[A-Z_]+_\d+__$/.test(val) || val.startsWith("os.getenv")) return full;
+        return prefix + getPlaceholder(val, "SECRET_VAL") + suffix;
+      });
+      // High-entropy random tokens
+      out = out.replace(HIGH_ENTROPY_CANDIDATE_RE, (match) => {
+        if (/^__[A-Z_]+_\d+__$/.test(match)) return match;
+        const hasDigit = /\d/.test(match);
+        const hasUpper = /[A-Z]/.test(match);
+        const hasLower = /[a-z]/.test(match);
+        if (hasDigit && hasLower && (hasUpper || match.length >= 28) && shannonEntropy(match) >= 3.85) {
+          return getPlaceholder(match, "HIGH_ENTROPY");
+        }
+        return match;
+      });
+      for (const term of customList) {
+        const re = new RegExp(escapeRegex(term), "g");
+        out = out.replace(re, (match) => getPlaceholder(match, "CUSTOM"));
+      }
+      return out;
+    }
+
+    function getEntries() {
+      return Array.from(placeholderToEntry.values());
+    }
+
+    return { redact, getEntries };
+  }
+
+  function restoreText(text, entries) {
+    if (!text) return { restored: "", count: 0, html: "" };
+    let count = 0;
+    const lookup = new Map(entries.map(e => [e.placeholder, e.original]));
+    const placeholders = Array.from(lookup.keys()).sort((a, b) => b.length - a.length);
+    if (!placeholders.length) {
+      return { restored: text, count: 0, html: escapeHtml(text) };
+    }
+    const re = new RegExp(placeholders.map(escapeRegex).join("|"), "g");
+    const restored = text.replace(re, (m) => {
+      count += 1;
+      return lookup.get(m);
+    });
+    const html = escapeHtml(text).replace(re, (m) => {
+      const orig = lookup.get(m);
+      return `<span class="hl-restored" title="Restored from ${escapeHtml(m)}">${escapeHtml(orig)}</span>`;
+    });
+    return { restored, count, html };
+  }
+
+  function highlightPlaceholders(text) {
+    return escapeHtml(text).replace(/__[A-Z_]+_\d+__/g, (m) => `<span class="hl-veil">${m}</span>`);
+  }
+
+  // Dependency Extractor (Python, JS/TS, Go)
+  function extractDependencies(files) {
+    const edges = [];
+    const edgeSet = new Set();
+    const pathSet = new Set(files.map(f => f.path));
+
+    function resolveTarget(fromPath, rawImport) {
+      const clean = rawImport.replace(/^['"]|['"]$/g, "").trim();
+      if (!clean) return null;
+      // Direct match or dotted python module
+      const candidates = [];
+      const dotted = clean.replace(/\./g, "/");
+      const fromDir = fromPath.includes("/") ? fromPath.slice(0, fromPath.lastIndexOf("/")) : "";
+
+      if (clean.startsWith("@/")) {
+        const base = "src/" + clean.slice(2);
+        candidates.push(base, base + ".ts", base + ".tsx", base + ".js", base + ".jsx");
+      } else if (clean.startsWith(".")) {
+        // Relative JS/TS import
+        const parts = (fromDir ? fromDir.split("/") : []).concat(clean.split("/"));
+        const norm = [];
+        for (const p of parts) {
+          if (p === "." || p === "") continue;
+          if (p === "..") norm.pop();
+          else norm.push(p);
+        }
+        const base = norm.join("/");
+        candidates.push(base, base + ".ts", base + ".tsx", base + ".js", base + ".jsx", base + "/index.ts", base + "/index.js");
+      } else {
+        candidates.push(
+          clean,
+          dotted + ".py",
+          dotted + "/__init__.py",
+          clean + ".ts",
+          clean + ".js"
+        );
+      }
+      for (const c of candidates) {
+        if (pathSet.has(c) && c !== fromPath) return c;
+      }
+      // Go package directory match
+      for (const f of files) {
+        if (f.path !== fromPath && (f.path.startsWith(clean + "/") || f.path.endsWith("/" + clean + ".py"))) {
+          return f.path;
+        }
+      }
+      return null;
+    }
+
+    const importRegexes = [
+      /(?:^|\n)\s*from\s+([A-Za-z0-9_.]+)\s+import\b/g,
+      /(?:^|\n)\s*import\s+([A-Za-z0-9_.]+)/g,
+      /\bimport\s+(?:[\s\S]*?\s+from\s+)?["']([^"']+)["']/g,
+      /\brequire\(\s*["']([^"']+)["']\s*\)/g,
+      /(?:^|\n)\s*["']([A-Za-z0-9_./-]+)["']/g
+    ];
+
+    for (const file of files) {
+      for (const re of importRegexes) {
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(file.content)) !== null) {
+          const target = resolveTarget(file.path, m[1]);
+          if (target) {
+            const key = `${file.path}->${target}`;
+            if (!edgeSet.has(key)) {
+              edgeSet.add(key);
+              edges.push({ from: file.path, to: target });
+            }
+          }
+        }
+      }
+    }
+    return edges;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function copyText(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(`Copied ${label}`)).catch(() => fallbackCopy(text, label));
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(`Copied ${label}`);
+    } catch (e) {
+      showToast("Copy blocked by browser");
+    }
+    document.body.removeChild(ta);
+  }
+
+  // Load Sample Repo
+  function loadSample(key) {
+    const sample = SAMPLE_REPOS[key];
+    if (!sample) return;
+    state.repoName = sample.name;
+    state.files = sample.files.map(f => ({
+      path: f.path,
+      content: f.content,
+      tokens: estimateTokens(f.content),
+      secretCount: 0
+    }));
+    state.edges = extractDependencies(state.files);
+    state.selected = new Set(sample.defaultSelected);
+
+    document.querySelectorAll("[data-sample]").forEach(btn => {
+      btn.classList.toggle("active-sample", btn.dataset.sample === key);
+    });
+    renderAll();
+    showToast(`Loaded ${sample.name}`);
+  }
+
+  // Load Local Folder
+  function handleLocalFolder(fileList) {
+    const ignoreRe = /(?:^|\/)(?:node_modules|\.git|__pycache__|\.venv|venv|dist|build|\.next|\.cache)(?:\/|$)/;
+    const noisyFileRe = /(?:package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|Cargo\.lock|\.min\.(?:js|css)|\.map)$/i;
+    const allowedExt = /\.(?:py|js|ts|tsx|jsx|go|rs|java|c|cpp|h|cs|rb|php|sh|sql|json|ya?ml|toml|env|md|txt|html|css)$/i;
+    const picked = Array.from(fileList).filter(f => {
+      const rel = f.webkitRelativePath || f.name;
+      return !ignoreRe.test(rel) && !noisyFileRe.test(f.name) && (allowedExt.test(f.name) || f.name.startsWith(".env")) && f.size <= 300000;
+    }).slice(0, 150);
+
+    if (!picked.length) {
+      showToast("No readable source files found in folder");
+      return;
+    }
+
+    const readers = picked.map(f => new Promise(resolve => {
+      const r = new FileReader();
+      r.onload = () => resolve({ path: f.webkitRelativePath || f.name, content: String(r.result || "") });
+      r.onerror = () => resolve(null);
+      r.readAsText(f);
+    }));
+
+    Promise.all(readers).then(results => {
+      const valid = results.filter(Boolean);
+      const rootName = valid[0].path.includes("/") ? valid[0].path.split("/")[0] : "Local Folder";
+      state.repoName = `${rootName} (Local)`;
+      state.files = valid.map(f => ({
+        path: f.path.includes("/") ? f.path.slice(f.path.indexOf("/") + 1) : f.path,
+        content: f.content,
+        tokens: estimateTokens(f.content),
+        secretCount: 0
+      }));
+      state.edges = extractDependencies(state.files);
+      state.selected = new Set(state.files.slice(0, Math.min(8, state.files.length)).map(f => f.path));
+      document.querySelectorAll("[data-sample]").forEach(btn => btn.classList.remove("active-sample"));
+      renderAll();
+      showToast(`Scanned ${state.files.length} local files (0 network calls)`);
+    });
+  }
+
+  // Render Graph (Circular + Layered deterministic layout, zero external libs)
+  function renderGraph() {
+    const svg = document.getElementById("depGraph");
+    const W = 640, H = 310;
+    const q = (state.fileFilter || "").toLowerCase();
+    const pool = q ? state.files.filter(f => f.path.toLowerCase().includes(q)) : state.files;
+    const graphFiles = pool.length <= 24
+      ? pool
+      : [...pool].sort((a, b) => (state.selected.has(b.path) - state.selected.has(a.path)) || (b.tokens - a.tokens)).slice(0, 24);
+    const capBadge = document.getElementById("graphCapBadge");
+    if (capBadge) {
+      capBadge.style.display = pool.length > 24 ? "inline-block" : "none";
+      capBadge.textContent = `Graph: Top 24 / ${pool.length}`;
+    }
+    const n = graphFiles.length;
+    if (!n) {
+      svg.innerHTML = `<text x="320" y="155" text-anchor="middle" fill="#8fa1bc" font-size="13">No matching files</text>`;
+      return;
+    }
+
+    const maxTok = Math.max(...graphFiles.map(f => f.tokens), 1);
+    const positions = new Map();
+    const cx = W / 2, cy = H / 2 - 16;
+    const rx = Math.min(230, 110 + n * 16);
+    const ry = Math.min(96, 58 + n * 6);
+
+    graphFiles.forEach((f, i) => {
+      const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const x = cx + rx * Math.cos(angle);
+      const y = cy + ry * Math.sin(angle);
+      positions.set(f.path, { x, y });
+    });
+
+    let defs = `<defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+      </marker>
+      <marker id="arrowActive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+      </marker>
+    </defs>`;
+
+    let edgesSvg = "";
+    for (const e of state.edges) {
+      const p1 = positions.get(e.from);
+      const p2 = positions.get(e.to);
+      if (!p1 || !p2) continue;
+      const active = state.selected.has(e.from) && state.selected.has(e.to);
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const pad = 22;
+      const x2 = p2.x - (dx / dist) * pad;
+      const y2 = p2.y - (dy / dist) * pad;
+      edgesSvg += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${active ? "#38bdf8" : "#334155"}" stroke-width="${active ? 2 : 1.3}" stroke-opacity="${active ? 0.85 : 0.55}" marker-end="url(#${active ? "arrowActive" : "arrow"})" />`;
+    }
+
+    let nodesSvg = "";
+    for (const f of graphFiles) {
+      const pos = positions.get(f.path);
+      const isSel = state.selected.has(f.path);
+      const r = 13 + Math.round((f.tokens / maxTok) * 11);
+      const shortName = f.path.split("/").pop();
+      const fill = isSel ? "#0c4a6e" : "#1e293b";
+      const stroke = f.secretCount > 0 ? "#fb7185" : (isSel ? "#38bdf8" : "#475569");
+      nodesSvg += `<g class="graph-node" data-path="${escapeHtml(f.path)}" style="cursor:pointer;">
+        <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.5 : 1.5}" />
+        <text x="${pos.x.toFixed(1)}" y="${(pos.y + 3).toFixed(1)}" text-anchor="middle" fill="${isSel ? "#e0f2fe" : "#94a3b8"}" font-size="9.5" font-family="ui-monospace,monospace" font-weight="700">${f.tokens}t</text>
+        <text x="${pos.x.toFixed(1)}" y="${(pos.y + r + 13).toFixed(1)}" text-anchor="middle" fill="${isSel ? "#f8fafc" : "#94a3b8"}" font-size="10.5" font-family="ui-monospace,monospace">${escapeHtml(shortName)}</text>
+      </g>`;
+    }
+
+    svg.innerHTML = defs + edgesSvg + nodesSvg;
+    svg.querySelectorAll(".graph-node").forEach(node => {
+      node.addEventListener("click", () => {
+        const p = node.getAttribute("data-path");
+        if (state.selected.has(p)) state.selected.delete(p);
+        else state.selected.add(p);
+        renderAll();
+      });
+    });
+  }
+
+  // Render All Views in Repo Mode
+  function renderAll() {
+    // 1. Parse custom terms
+    const rawTerms = document.getElementById("inputCustomTerms").value || "";
+    state.customTerms = rawTerms.split(",").map(s => s.trim()).filter(Boolean);
+
+    // 2. Count secrets per file (for badges & graph)
+    for (const f of state.files) {
+      const probe = buildRedactor(state.customTerms);
+      probe.redact(f.content);
+      f.secretCount = probe.getEntries().reduce((acc, e) => acc + e.hits, 0);
+    }
+
+    // 3. Build unified redactor across selected files
+    const redactor = buildRedactor(state.customTerms);
+    const selectedFiles = state.files.filter(f => state.selected.has(f.path));
+    const totalTokens = state.files.reduce((a, f) => a + f.tokens, 0);
+    const packedTokens = selectedFiles.reduce((a, f) => a + f.tokens, 0);
+    const savedPct = totalTokens > 0 ? Math.max(0, Math.round((1 - packedTokens / totalTokens) * 100)) : 0;
+
+    let veiledParts = [];
+    let rawParts = [];
+    for (const f of selectedFiles) {
+      const safeBody = state.shieldOn ? redactor.redact(f.content) : f.content;
+      veiledParts.push(`<file path="${f.path}">\n${safeBody.trimEnd()}\n</file>`);
+      rawParts.push(`<file path="${f.path}">\n${f.content.trimEnd()}\n</file>`);
+    }
+    state.veilMap = redactor.getEntries();
+
+    const safePrompt = selectedFiles.length
+      ? `<!-- Packed by Repoveil (100% Offline, ${state.veilMap.length} unique secrets veiled) -->\n<repository name="${state.repoName}">\n${veiledParts.join("\n\n")}\n</repository>`
+      : "No files selected. Click nodes on the graph or check files on the left to pack context.";
+
+    const rawPrompt = selectedFiles.length
+      ? `<repository name="${state.repoName}">\n${rawParts.join("\n\n")}\n</repository>`
+      : "No files selected.";
+
+    // KPIs
+    document.getElementById("kpiFiles").textContent = `${selectedFiles.length} / ${state.files.length}`;
+    document.getElementById("kpiRepoName").textContent = state.repoName;
+    document.getElementById("kpiTokens").textContent = `${packedTokens.toLocaleString()} tok`;
+    document.getElementById("kpiSaved").textContent = `Saved ${savedPct}% vs full repo (${totalTokens.toLocaleString()} tok)`;
+    document.getElementById("kpiSecrets").textContent = `${state.veilMap.length}`;
+    const secStatus = document.getElementById("kpiSecretStatus");
+    if (state.shieldOn) {
+      secStatus.textContent = "Veil Shield Active (Reversible)";
+      secStatus.classList.remove("warn");
+    } else {
+      secStatus.textContent = "Shield OFF (Raw secrets exposed)";
+      secStatus.classList.add("warn");
+    }
+    document.getElementById("kpiEdges").textContent = `${state.edges.length}`;
+    document.getElementById("badgeMapCount").textContent = `${state.veilMap.length}`;
+
+    // Shield toggle styling
+    const shieldWrap = document.getElementById("shieldWrap");
+    shieldWrap.classList.toggle("shield-on", state.shieldOn);
+    shieldWrap.querySelector("span").textContent = state.shieldOn ? "Veil Shield ON" : "Veil Shield OFF";
+
+    // Graph
+    renderGraph();
+
+    // File list
+    const listEl = document.getElementById("fileList");
+    const filterQ = (state.fileFilter || "").toLowerCase();
+    const visibleFiles = filterQ ? state.files.filter(f => f.path.toLowerCase().includes(filterQ)) : state.files;
+    listEl.innerHTML = visibleFiles.map(f => {
+      const checked = state.selected.has(f.path);
+      const secPill = f.secretCount > 0 ? `<span class="pill pill-secret">${f.secretCount} secrets</span>` : "";
+      return `<div class="file-row ${checked ? "selected" : ""}" data-path="${escapeHtml(f.path)}">
+        <div class="file-row-left">
+          <input type="checkbox" ${checked ? "checked" : ""} aria-label="Select ${escapeHtml(f.path)}" />
+          <span class="file-path" title="${escapeHtml(f.path)}">${escapeHtml(f.path)}</span>
+        </div>
+        <div class="file-meta">
+          ${secPill}
+          <span class="pill">${f.tokens} tok</span>
+        </div>
+      </div>`;
+    }).join("");
+
+    listEl.querySelectorAll(".file-row").forEach(row => {
+      row.addEventListener("click", (e) => {
+        const p = row.getAttribute("data-path");
+        if (e.target.tagName !== "INPUT") {
+          if (state.selected.has(p)) state.selected.delete(p);
+          else state.selected.add(p);
+        } else {
+          if (e.target.checked) state.selected.add(p);
+          else state.selected.delete(p);
+        }
+        renderAll();
+      });
+    });
+
+    // Context Output
+    const ctxEl = document.getElementById("contextOutput");
+    ctxEl.dataset.copyValue = safePrompt;
+    if (state.previewVeiled && state.shieldOn) {
+      ctxEl.innerHTML = highlightPlaceholders(safePrompt);
+    } else {
+      ctxEl.textContent = rawPrompt;
+    }
+
+    // Veil Map Table
+    const mapBody = document.getElementById("veilMapBody");
+    if (!state.veilMap.length) {
+      mapBody.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted);text-align:center;padding:16px;">No secrets veiled in current selection.</td></tr>`;
+    } else {
+      mapBody.innerHTML = state.veilMap.map(item => {
+        const masked = item.original.length > 6
+          ? item.original.slice(0, 3) + "••••" + item.original.slice(-2)
+          : "••••••";
+        return `<tr>
+          <td><span class="hl-veil">${escapeHtml(item.placeholder)}</span></td>
+          <td>${escapeHtml(item.category)}</td>
+          <td>${escapeHtml(state.revealSecrets ? item.original : masked)}</td>
+          <td>${item.hits}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    // CODEMAP & Mermaid
+    const mermaidLines = ["graph LR"];
+    const idOf = (p) => "N" + state.files.findIndex(f => f.path === p);
+    for (const f of state.files) {
+      mermaidLines.push(`  ${idOf(f.path)}["${f.path} (${f.tokens}t)"]`);
+    }
+    for (const e of state.edges) {
+      mermaidLines.push(`  ${idOf(e.from)} --> ${idOf(e.to)}`);
+    }
+    const codemapText = `# CODEMAP — ${state.repoName}\n\n> Generated offline by Repoveil (0 dependencies)\n\n## Files (${state.files.length})\n${state.files.map(f => `- \`${f.path}\` — ~${f.tokens} tokens${f.secretCount ? ` (${f.secretCount} secrets detected)` : ""}`).join("\n")}\n\n## Dependency Graph (Mermaid)\n\`\`\`mermaid\n${mermaidLines.join("\n")}\n\`\`\`\n`;
+    const cmEl = document.getElementById("codemapOutput");
+    cmEl.textContent = codemapText;
+    cmEl.dataset.copyValue = codemapText;
+  }
+
+  // Quick Text Mode Update
+  function updateQuickMode() {
+    const raw = document.getElementById("quickRawInput").value || "";
+    const terms = (document.getElementById("quickCustomTerms").value || "").split(",").map(s => s.trim()).filter(Boolean);
+    const redactor = buildRedactor(terms);
+    const veiled = redactor.redact(raw);
+    state.quickVeilMap = redactor.getEntries();
+
+    document.getElementById("quickDetectBadge").textContent = `${state.quickVeilMap.length} unique secrets`;
+    const outEl = document.getElementById("quickVeiledOutput");
+    outEl.dataset.copyValue = veiled;
+    outEl.innerHTML = raw ? highlightPlaceholders(veiled) : `<span style="color:var(--text-muted)">Redacted text will appear here in real time...</span>`;
+
+    updateQuickRestore();
+  }
+
+  function updateQuickRestore() {
+    const reply = document.getElementById("quickReplyInput").value || "";
+    const res = restoreText(reply, state.quickVeilMap);
+    document.getElementById("quickRestoreBadge").textContent = `${res.count} restored`;
+    const outEl = document.getElementById("quickRestoredOutput");
+    outEl.dataset.copyValue = res.restored;
+    outEl.innerHTML = reply ? res.html : `<span style="color:var(--text-muted)">Restored output will appear here...</span>`;
+  }
+
+  // Wire Event Listeners
+  document.getElementById("tabModeRepo").addEventListener("click", () => {
+    state.mode = "repo";
+    document.getElementById("tabModeRepo").classList.add("active");
+    document.getElementById("tabModeQuick").classList.remove("active");
+    document.getElementById("viewRepo").classList.remove("hidden");
+    document.getElementById("viewQuick").classList.add("hidden");
+  });
+
+  document.getElementById("tabModeQuick").addEventListener("click", () => {
+    state.mode = "quick";
+    document.getElementById("tabModeQuick").classList.add("active");
+    document.getElementById("tabModeRepo").classList.remove("active");
+    document.getElementById("viewQuick").classList.remove("hidden");
+    document.getElementById("viewRepo").classList.add("hidden");
+    updateQuickMode();
+  });
+
+  document.querySelectorAll("[data-sample]").forEach(btn => {
+    btn.addEventListener("click", () => loadSample(btn.dataset.sample));
+  });
+
+  document.getElementById("btnPickFolder").addEventListener("click", () => {
+    document.getElementById("folderInput").click();
+  });
+
+  document.getElementById("folderInput").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files.length) {
+      handleLocalFolder(e.target.files);
+      e.target.value = "";
+    }
+  });
+
+  document.getElementById("chkVeilShield").addEventListener("change", (e) => {
+    state.shieldOn = e.target.checked;
+    renderAll();
+  });
+
+  document.getElementById("inputCustomTerms").addEventListener("input", () => renderAll());
+  document.getElementById("inputFileFilter").addEventListener("input", (e) => {
+    state.fileFilter = e.target.value || "";
+    renderAll();
+  });
+
+  document.getElementById("btnSelectAll").addEventListener("click", () => {
+    state.selected = new Set(state.files.map(f => f.path));
+    renderAll();
+  });
+
+  document.getElementById("btnSelectNone").addEventListener("click", () => {
+    state.selected.clear();
+    renderAll();
+  });
+
+  document.getElementById("btnExpandDeps").addEventListener("click", () => {
+    const before = state.selected.size;
+    const toAdd = new Set();
+    for (const e of state.edges) {
+      if (state.selected.has(e.from)) toAdd.add(e.to);
+      if (state.selected.has(e.to)) toAdd.add(e.from);
+    }
+    toAdd.forEach(p => state.selected.add(p));
+    renderAll();
+    const added = state.selected.size - before;
+    showToast(added > 0 ? `Added ${added} connected dependency file(s)` : "All connected dependencies already selected");
+  });
+
+  // Subtabs
+  document.querySelectorAll("[data-subtab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.subtab = btn.dataset.subtab;
+      document.querySelectorAll("[data-subtab]").forEach(b => b.classList.toggle("active", b === btn));
+      document.getElementById("subtabContext").classList.toggle("hidden", state.subtab !== "context");
+      document.getElementById("subtabRestore").classList.toggle("hidden", state.subtab !== "restore");
+      document.getElementById("subtabVeilmap").classList.toggle("hidden", state.subtab !== "veilmap");
+      document.getElementById("subtabCodemap").classList.toggle("hidden", state.subtab !== "codemap");
+      document.getElementById("contextActions").classList.toggle("hidden", state.subtab !== "context");
+    });
+  });
+
+  document.getElementById("btnTogglePreviewMode").addEventListener("click", (e) => {
+    state.previewVeiled = !state.previewVeiled;
+    e.target.textContent = state.previewVeiled ? "Preview: Veiled" : "Preview: Raw";
+    renderAll();
+  });
+
+  document.getElementById("btnCopyContext").addEventListener("click", () => {
+    copyText(document.getElementById("contextOutput").dataset.copyValue || "", "Safe AI Context");
+  });
+
+  document.getElementById("btnInsertSampleReply").addEventListener("click", () => {
+    const ph1 = state.veilMap[0] ? state.veilMap[0].placeholder : "__DB_URI_1__";
+    const ph2 = state.veilMap[1] ? state.veilMap[1].placeholder : "__API_KEY_1__";
+    const ph3 = state.veilMap[2] ? state.veilMap[2].placeholder : "__EMAIL_1__";
+    const sampleReply = `# Refactored connection helper from AI:\nimport os\n\ndef get_settings():\n    return {\n        "dsn": os.getenv("DATABASE_URL", "${ph1}"),\n        "api_key": os.getenv("OPENAI_API_KEY", "${ph2}"),\n        "alert_to": "${ph3}"\n    }\n`;
+    document.getElementById("restoreInput").value = sampleReply;
+    runRepoRestore();
+  });
+
+  function runRepoRestore() {
+    const txt = document.getElementById("restoreInput").value || "";
+    const res = restoreText(txt, state.veilMap);
+    const outEl = document.getElementById("restoreOutput");
+    outEl.dataset.copyValue = res.restored;
+    outEl.innerHTML = txt ? res.html : "Paste an AI response above first.";
+    document.getElementById("restoreStats").textContent = `Restored Output (${res.count} placeholder(s) restored losslessly):`;
+    if (res.count > 0) showToast(`Restored ${res.count} secret(s) locally`);
+  }
+
+  document.getElementById("btnRunRestore").addEventListener("click", runRepoRestore);
+  document.getElementById("restoreInput").addEventListener("input", runRepoRestore);
+
+  document.getElementById("btnCopyRestored").addEventListener("click", () => {
+    copyText(document.getElementById("restoreOutput").dataset.copyValue || "", "Restored Code");
+  });
+
+  document.getElementById("btnToggleReveal").addEventListener("click", (e) => {
+    state.revealSecrets = !state.revealSecrets;
+    e.target.textContent = state.revealSecrets ? "Mask Values" : "Reveal Values";
+    renderAll();
+  });
+
+  document.getElementById("btnDownloadMap").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state.veilMap, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "veilmap.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Downloaded veilmap.json");
+  });
+
+  document.getElementById("btnCopyCodemap").addEventListener("click", () => {
+    copyText(document.getElementById("codemapOutput").dataset.copyValue || "", "CODEMAP.md");
+  });
+
+  // Quick Text Playground Events
+  document.getElementById("quickRawInput").addEventListener("input", updateQuickMode);
+  document.getElementById("quickCustomTerms").addEventListener("input", updateQuickMode);
+  document.getElementById("quickReplyInput").addEventListener("input", updateQuickRestore);
+
+  document.getElementById("btnLoadSampleLog").addEventListener("click", () => {
+    document.getElementById("quickRawInput").value = `[2026-12-02 20:15:02] ERROR AcmePay TaipeiVault worker failed\nDATABASE_URL=postgresql://vault_user:TopSecret88@10.24.9.101:5432/prod_db\nOPENAI_API_KEY=sk-proj-abc1234567890XYZ9876543210abcdef\nNOTIFY=oncall@acmepay-internal.io\nTraceback: ConnectionTimeoutError to 10.24.9.101:5432`;
+    updateQuickMode();
+    showToast("Loaded sample log & veiled secrets");
+  });
+
+  document.getElementById("btnSimQuickAI").addEventListener("click", () => {
+    if (!state.quickVeilMap.length) {
+      document.getElementById("btnLoadSampleLog").click();
+    }
+    const veiled = document.getElementById("quickVeiledOutput").dataset.copyValue || "";
+    const placeholders = state.quickVeilMap.map(e => e.placeholder);
+    const dbPh = placeholders.find(p => p.includes("DB_URI")) || "__DB_URI_1__";
+    const ipPh = placeholders.find(p => p.includes("INTERNAL_IP")) || "__INTERNAL_IP_1__";
+    const emailPh = placeholders.find(p => p.includes("EMAIL")) || "__EMAIL_1__";
+    document.getElementById("quickReplyInput").value = `Fix suggestion from AI:\n1. Add connection pooling & 5s timeout to ${dbPh}\n2. Check firewall rule for host ${ipPh} port 5432\n3. Send health-check alert to ${emailPh}`;
+    updateQuickRestore();
+    showToast("Simulated AI reply & restored original values");
+  });
+
+  document.getElementById("btnClearQuick").addEventListener("click", () => {
+    document.getElementById("quickRawInput").value = "";
+    document.getElementById("quickReplyInput").value = "";
+    updateQuickMode();
+  });
+
+  document.getElementById("btnCopyQuickVeiled").addEventListener("click", () => {
+    copyText(document.getElementById("quickVeiledOutput").dataset.copyValue || "", "Safe Redacted Text");
+  });
+
+  document.getElementById("btnCopyQuickRestored").addEventListener("click", () => {
+    copyText(document.getElementById("quickRestoredOutput").dataset.copyValue || "", "Restored Text");
+  });
+
+  // Init
+  loadSample("fintech");
+})();
+</script>
+</body>
+</html>
